@@ -15,13 +15,6 @@
 
     <el-table v-loading="loading" :data="dataList">
       <el-table-column label="分类名称" align="center" prop="categoryName" />
-      <el-table-column label="封面图" align="center" prop="imgUrl">
-        <template slot-scope="scope">
-          <a :href="scope.row.imgUrl" style="color: #42b983" target="_blank"
-            ><img :src="scope.row.imgUrl" alt="点击打开" class="el-avatar"
-          /></a>
-        </template>
-      </el-table-column>
       <el-table-column label="排序" align="center" prop="sort" />
       <el-table-column label="分类状态" align="center" prop="isShow">
         <template slot-scope="scope">
@@ -71,15 +64,6 @@
         <el-form-item label="分类名称" prop="categoryName">
           <el-input v-model="form.categoryName" placeholder="请输入分类名称" />
         </el-form-item>
-        <el-form-item label="封面图" prop="imgUrl">
-          <MaterialList
-            v-model="form.imgUrl"
-            type="image"
-            :num="1"
-            :width="150"
-            :height="150"
-          />
-        </el-form-item>
         <el-form-item label="排序" prop="sort">
           <el-input-number
             :min="0"
@@ -111,12 +95,8 @@ import {
   detail,
 } from "@/api/system/supportCenter/category";
 import { deepClone } from "@/utils/index";
-import MaterialList from "@/components/material";
 export default {
   name: "SupportCenterCategory",
-  components: {
-    MaterialList,
-  },
   data() {
     return {
       // 遮罩层
@@ -149,9 +129,6 @@ export default {
         categoryName: [
           { required: true, message: "名称不能为空", trigger: "change" },
         ],
-        imgUrl: [
-          { required: true, message: "封面图不能为空", trigger: "change" },
-        ],
       },
     };
   },
@@ -178,7 +155,6 @@ export default {
       this.form = {
         id: null,
         categoryName: null,
-        imgUrl: [],
         sort: 0,
         isShow: 0,
         createTime: null,
@@ -196,7 +172,6 @@ export default {
       this.reset();
       const id = row.id || this.ids;
       detail(id).then((response) => {
-        response.data.imgUrl = [response.data.imgUrl];
         this.form = response.data;
         this.open = true;
         this.title = "修改";
@@ -207,7 +182,6 @@ export default {
       this.$refs["form"].validate((valid) => {
         if (valid) {
           let data = deepClone(this.form);
-          data.imgUrl = data.imgUrl.join(",");
           if (data.id != null) {
             update(data).then((response) => {
               this.msgSuccess("修改成功");
