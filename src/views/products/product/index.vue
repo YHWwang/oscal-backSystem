@@ -523,33 +523,15 @@ export default {
         addTime: null,
         isPostage: null,
         soureLink: null,
-        buyButtons: `<div class="list-up">
-	<span>CLICK TO BUY</span>
-	<span class="up-icon"></span>
-</div>
-<div class="list-btn ">
-	<a href="" target="_blank">
-		BUY NOW
-	</a>
-	<a href="" target="_blank">
-		UK
-	</a>
-	<a href="" target="_blank">
-		DE
-	</a>
-	<a href="" target="_blank">
-		FR
-	</a>
-	<a href="" target="_blank">
-		IT
-	</a>
-	<a href="" target="_blank">
-		ES
-	</a>
-	<a href="" target="_blank">
-		US
-	</a>
-</div>`,
+        buyButtons: `
+          <div class="list-btn ">
+                  <a href="xxx" target="_blank" style="background-color: #252f3d;">
+                      Amazon
+                  </a>
+                  <a href="xxx" target="_blank">
+                      Oscal Store
+                  </a>
+          </div>`,
         specification: `
         <div class="products_spesc">
             <div class="spesc-img-left">

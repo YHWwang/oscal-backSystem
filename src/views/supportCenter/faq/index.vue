@@ -472,7 +472,7 @@ export default {
       lableOptions: [
         "Before you buy",
         "Troubleshooting",
-        "How To’s",
+        // "How To’s",
         "Hardware & Software",
         "Policy related",
       ],
