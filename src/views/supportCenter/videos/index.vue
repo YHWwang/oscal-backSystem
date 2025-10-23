@@ -7,7 +7,7 @@
       v-show="showSearch"
       @submit.native.prevent
     >
-      <!-- <el-form-item label="产品名称" prop="productIds">
+      <el-form-item label="产品名称" prop="productIds">
         <el-select
           v-model="queryParams.productIds"
           placeholder="请选择产品"
@@ -22,7 +22,7 @@
             :value="item.id"
           />
         </el-select>
-      </el-form-item> -->
+      </el-form-item>
       <el-form-item label="标题" prop="videoName">
         <el-input
           v-model="queryParams.videoName"
@@ -61,17 +61,21 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-            v-hasPermi="['system:video:add']"
+          v-hasPermi="['system:video:add']"
           >新增</el-button
         >
       </el-col>
     </el-row>
     <el-table v-loading="loading" :data="dataList">
-      <!-- <el-table-column label="产品名" align="center" prop="productIds">
+      <el-table-column label="产品名" align="center" prop="productIds">
         <template slot-scope="scope">
-          <el-tag v-for="item of formatProduct(scope.row.productIds)" :key='item'>{{item}}</el-tag>
+          <el-tag
+            v-for="item of formatProduct(scope.row.productIds)"
+            :key="item"
+            >{{ item }}</el-tag
+          >
         </template>
-      </el-table-column> -->
+      </el-table-column>
       <el-table-column label="视频标题" align="center" prop="videoName" />
       <el-table-column label="视频地址" align="center" prop="videoUrl">
         <template slot-scope="scope">
@@ -146,7 +150,7 @@
         element-loading-text="上传文件中，请勿离开。"
         label-width="120px"
       >
-        <!-- <el-form-item label="产品" prop="productIds">
+        <el-form-item label="产品" prop="productIds">
           <el-select
             v-model="form.productIds"
             multiple
@@ -162,7 +166,7 @@
               :value="item.id"
             />
           </el-select>
-        </el-form-item> -->
+        </el-form-item>
         <el-form-item label="标题" prop="videoName">
           <el-input v-model="form.videoName" placeholder="请输入标题" />
         </el-form-item>
@@ -226,7 +230,7 @@ import {
   getOption,
 } from "@/api/system/supportCenter/videos";
 import MaterialList from "@/components/material";
-import { deepClone } from "@/utils/index"; 
+import { deepClone } from "@/utils/index";
 
 export default {
   name: "Videos",
@@ -278,9 +282,9 @@ export default {
         videoUrl: [
           { required: true, message: "视频不能为空", trigger: "change" },
         ],
-        // productIds: [
-        //   { required: true, message: "产品不能为空", trigger: "change" },
-        // ],
+        productIds: [
+          { required: true, message: "产品不能为空", trigger: "change" },
+        ],
       },
     };
   },
@@ -326,17 +330,18 @@ export default {
       this.formLoading = false;
     },
     formatProduct(ids) {
-      let productName = [];
-      let ArrIds = ids.split(',')
-      for (const id of ArrIds) {
-        for (const item of this.options) {
-          if (item.id == id) {
-            productName.push(item.name);
+      if (ids) {
+        let productName = [];
+        let ArrIds = ids.split(",");
+        for (const id of ArrIds) {
+          for (const item of this.options) {
+            if (item.id == id) {
+              productName.push(item.name);
+            }
           }
         }
+        return productName;
       }
-
-      return productName;
     },
     /** 查询列表 */
     getList() {
@@ -368,7 +373,7 @@ export default {
     reset() {
       this.form = {
         id: null,
-        // productIds: [],
+        productIds: [],
         videoName: null,
         sort: 0,
         coverImg: [],
@@ -402,7 +407,9 @@ export default {
       const id = row.id || this.ids;
       detail(id).then((response) => {
         response.data.coverImg = [response.data.coverImg];
-        // response.data.productIds = response.data.productIds.split(",").map((value) => parseInt(value, 10));
+        response.data.productIds = response.data.productIds
+          ?.split(",")
+          .map((value) => parseInt(value, 10));
         this.form = response.data;
         this.form.fileList = [
           { name: this.form.videoUrl, url: this.form.videoUrl },
@@ -421,18 +428,18 @@ export default {
         if (valid) {
           let data = deepClone(this.form);
           data.coverImg = data.coverImg.join(",");
-          // data.productIds = data.productIds.join(",");
+          data.productIds = data.productIds.join(",");
           if (data.id != null) {
             update(data).then((response) => {
               this.msgSuccess("修改成功");
-                this.getList();
-                this.open = false;
+              this.getList();
+              this.open = false;
             });
           } else {
             add(data).then((response) => {
               this.msgSuccess("新增成功");
-                this.getList();
-                this.open = false;
+              this.getList();
+              this.open = false;
             });
           }
         }
@@ -458,7 +465,7 @@ export default {
 };
 </script>
 <style>
-  .el-tag + .el-tag {
-    margin: 2px 5px;
-  }
+.el-tag + .el-tag {
+  margin: 2px 5px;
+}
 </style>
