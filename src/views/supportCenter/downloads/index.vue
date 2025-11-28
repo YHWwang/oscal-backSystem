@@ -17,9 +17,9 @@
         >
           <el-option
             v-for="item of options"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
           />
         </el-select>
       </el-form-item>
@@ -67,7 +67,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-            v-hasPermi="['system:downloads:add']"
+          v-hasPermi="['system:downloads:add']"
           >新增</el-button
         >
       </el-col>
@@ -165,9 +165,9 @@
           >
             <el-option
               v-for="item of options"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
             />
           </el-select>
         </el-form-item>
@@ -239,7 +239,7 @@ import {
   detail,
   getOption,
 } from "@/api/system/supportCenter/downloads";
-import { deepClone } from "@/utils/index"; 
+import { deepClone } from "@/utils/index";
 
 export default {
   name: "Downloads",
@@ -345,7 +345,7 @@ export default {
     },
     formatProduct(id) {
       for (const item of this.options) {
-        if (item.id == id) return item.name;
+        if (item.value == id) return item.label;
       }
     },
     formatType(id) {

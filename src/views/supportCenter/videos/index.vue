@@ -17,9 +17,9 @@
         >
           <el-option
             v-for="item of options"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
           />
         </el-select>
       </el-form-item>
@@ -161,9 +161,9 @@
           >
             <el-option
               v-for="item of options"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
             />
           </el-select>
         </el-form-item>
@@ -335,8 +335,8 @@ export default {
         let ArrIds = ids.split(",");
         for (const id of ArrIds) {
           for (const item of this.options) {
-            if (item.id == id) {
-              productName.push(item.name);
+            if (item.value == id) {
+              productName.push(item.label);
             }
           }
         }

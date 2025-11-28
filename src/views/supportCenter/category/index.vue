@@ -6,16 +6,20 @@
           type="primary"
           icon="el-icon-plus"
           size="mini"
-          @click="handleAdd"
+          @click="handleAdd(0)"
           v-hasPermi="['system:category:add']"
           >新增</el-button
         >
       </el-col>
     </el-row>
-
-    <el-table v-loading="loading" :data="dataList">
-      <el-table-column label="分类名称" align="center" prop="categoryName" />
-      <el-table-column label="排序" align="center" prop="sort" />
+    <el-table
+      v-loading="loading"
+      :data="dataList"
+      row-key="id"
+      :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+    >
+      <el-table-column label="分类名称" prop="categoryName" />
+      <el-table-column label="排序" align="center" sortable prop="sort" />
       <el-table-column label="分类状态" align="center" prop="isShow">
         <template slot-scope="scope">
           <div>
@@ -24,13 +28,21 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column
         label="操作"
         align="center"
         class-name="small-padding fixed-width"
       >
         <template slot-scope="scope">
+          <el-button
+            v-if="!scope.row.pid"
+            size="mini"
+            type="text"
+            icon="el-icon-plus"
+            @click="handleAdd(scope.row.id)"
+            v-hasPermi="['system:category:add']"
+            >新增</el-button
+          >
           <el-button
             size="mini"
             type="text"
@@ -39,14 +51,14 @@
             v-hasPermi="['system:category:edit']"
             >修改</el-button
           >
-          <el-button
+          <!-- <el-button
             size="mini"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:category:remove']"
             >删除</el-button
-          >
+          > -->
         </template>
       </el-table-column>
     </el-table>
@@ -151,19 +163,19 @@ export default {
       this.reset();
     },
     // 表单重置
-    reset() {
+    reset(pid = 0) {
       this.form = {
         id: null,
         categoryName: null,
         sort: 0,
         isShow: 0,
-        createTime: null,
+        pid: pid,
       };
       this.resetForm("form");
     },
     /** 新增按钮操作 */
-    handleAdd() {
-      this.reset();
+    handleAdd(pid) {
+      this.reset(pid);
       this.open = true;
       this.title = "添加";
     },

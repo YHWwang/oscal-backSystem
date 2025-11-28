@@ -17,19 +17,13 @@
         />
       </el-form-item>
       <el-form-item label="分类" prop="categoryId">
-        <el-select
+        <el-cascader
           v-model="queryParams.categoryId"
-          placeholder="请选择分类"
           clearable
-          size="small"
-        >
-          <el-option
-            v-for="item of categoryLists"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </el-select>
+          :props="{ expandTrigger: 'hover' }"
+          :options="categoryLists"
+          :show-all-levels="false"
+        ></el-cascader>
       </el-form-item>
       <el-form-item label="状态" prop="isShow">
         <el-select
@@ -94,7 +88,12 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="createTime" />
+      <el-table-column
+        label="创建时间"
+        align="center"
+        sortable
+        prop="createTime"
+      />
       <el-table-column
         label="操作"
         align="center"
@@ -141,19 +140,13 @@
           <el-input v-model="form.productName" placeholder="请输入产品名称" />
         </el-form-item>
         <el-form-item label="分类" prop="categoryId">
-          <el-select
+          <el-cascader
             v-model="form.categoryId"
-            placeholder="请选择分类"
             clearable
-            size="small"
-          >
-            <el-option
-              v-for="item of categoryLists"
-              :key="item.id"
-              :label="item.name"
-              :value="item.id"
-            />
-          </el-select>
+            :props="{ expandTrigger: 'hover' }"
+            :options="categoryLists"
+            :show-all-levels="false"
+          ></el-cascader>
         </el-form-item>
         <el-form-item label="产品图" prop="images">
           <MaterialList
@@ -292,6 +285,16 @@ export default {
   },
   created() {
     getCategory().then((res) => {
+      for (const item of res.data) {
+        if (!item.children.length) {
+          delete item.children;
+          item.disabled = true;
+        } else {
+          for (const child of item.children) {
+            delete child.children;
+          }
+        }
+      }
       this.categoryLists = res.data;
     });
     this.getList();
@@ -307,7 +310,11 @@ export default {
     },
     formatCategoryName(id) {
       for (const item of this.categoryLists) {
-        if (item.id == id) return item.name;
+        if (item.children?.length) {
+          for (const child of item.children) {
+            if (child.value == id) return child.label;
+          }
+        }
       }
     },
     formatImages(str) {
@@ -316,7 +323,11 @@ export default {
     /** 查询列表 */
     getList() {
       this.loading = true;
-      getLists(this.queryParams).then((response) => {
+      let query = deepClone(this.queryParams);
+      if (query.categoryId?.length > 0) {
+        query.categoryId = query.categoryId[query.categoryId.length - 1];
+      }
+      getLists(query).then((response) => {
         this.dataList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -373,6 +384,9 @@ export default {
         if (valid) {
           let data = deepClone(this.form);
           data.images = data.images.join(",");
+          if (data.categoryId?.length > 0) {
+            data.categoryId = data.categoryId[data.categoryId.length - 1];
+          }
           if (data.id != null) {
             update(data).then((response) => {
               this.msgSuccess("修改成功");

@@ -26,9 +26,9 @@
         >
           <el-option
             v-for="item of options.product"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
           />
         </el-select>
       </el-form-item>
@@ -61,14 +61,14 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-            v-hasPermi="['system:faq:add']"
+          v-hasPermi="['system:faq:add']"
           >新增</el-button
         >
       </el-col>
     </el-row>
     <el-table
       v-loading="loading"
-      :data="dataList" 
+      :data="dataList"
       :default-sort="{ prop: 'viewNum', order: 'descending' }"
     >
       <el-table-column label="标题" align="center" prop="title" width="300" />
@@ -211,17 +211,17 @@
             <template v-if="form.useType == 1">
               <el-option
                 v-for="item of options.category"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id + ''"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value + ''"
               />
             </template>
             <template v-else-if="form.useType == 2">
               <el-option
                 v-for="item of options.product"
-                :key="item.id"
-                :label="item.name"
-                :value="item.id + ''"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value + ''"
               />
             </template>
           </el-select>
@@ -526,7 +526,13 @@ export default {
       this.options.product = res.data;
     });
     getCategory().then((res) => {
-      this.options.category = res.data;
+      let data = [];
+      for (const item of res.data) {
+        if (item.children?.length) {
+          data.push(...item.children);
+        }
+      }
+      this.options.category = data;
     });
     this.getList();
   },
@@ -636,8 +642,8 @@ export default {
         options = type == 1 ? this.options.category : this.options.product;
         for (const id of ids.split(",")) {
           for (const item of options) {
-            if (item.id == id) {
-              name.push(item.name);
+            if (item.value == id) {
+              name.push(item.label);
               break;
             }
           }
@@ -708,7 +714,7 @@ export default {
             : this.options.product;
         for (const id of arr) {
           for (const item of options) {
-            if (item.id == id) {
+            if (item.value == id) {
               result.push(id);
               break;
             }
